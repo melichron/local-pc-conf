@@ -156,7 +156,7 @@ target_includes_bash_it() {
     [[ "$INSTALL_TARGET" == "bash-it" || "$INSTALL_TARGET" == "all" ]]
 }
 
-install_packages_ubuntu() {
+install_packages_apt() {
     local sudo_cmd=""
     local packages=()
     if [[ "${EUID}" -ne 0 ]]; then
@@ -263,10 +263,12 @@ detect_os() {
         fi
         if [[ "${ID:-}" == "ubuntu" ]]; then
             OS_NAME="ubuntu"
+        elif [[ "${ID:-}" == "debian" && "${VERSION_ID:-}" == "13" ]]; then
+            OS_NAME="debian13"
         elif [[ "${ID:-}" == "amzn" && "${VERSION_ID:-}" == 2023* ]]; then
             OS_NAME="amzn2023"
         else
-            die "Unsupported Linux distro. Supported: Ubuntu, Amazon Linux 2023."
+            die "Unsupported Linux distro. Supported: Ubuntu, Debian 13 (trixie), Amazon Linux 2023."
         fi
         ;;
     *)
@@ -303,8 +305,8 @@ ensure_requirements() {
 
 ensure_install_destination_requirements() {
     if dest_includes_skel; then
-        if [[ "$OS_NAME" != "ubuntu" && "$OS_NAME" != "amzn2023" ]]; then
-            die "INSTALL_DEST=skel is supported on Ubuntu and Amazon Linux 2023."
+        if [[ "$OS_NAME" != "ubuntu" && "$OS_NAME" != "debian13" && "$OS_NAME" != "amzn2023" ]]; then
+            die "INSTALL_DEST=skel is supported on Ubuntu, Debian 13 (trixie), and Amazon Linux 2023."
         fi
         if [[ "${EUID}" -ne 0 ]]; then
             die "INSTALL_DEST=skel requires root privileges. Re-run as root."
@@ -2300,8 +2302,8 @@ main() {
     detect_os
     ensure_install_destination_requirements
 
-    if [[ "$OS_NAME" == "ubuntu" ]]; then
-        install_packages_ubuntu
+    if [[ "$OS_NAME" == "ubuntu" || "$OS_NAME" == "debian13" ]]; then
+        install_packages_apt
     elif [[ "$OS_NAME" == "amzn2023" ]]; then
         install_packages_amzn
     else
