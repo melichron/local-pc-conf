@@ -208,3 +208,15 @@ require("lazy").setup({
   change_detection = { notify = false },
   checker = { enabled = false },
 })
+
+vim.api.nvim_create_autocmd("VimEnter", {
+  once = true,
+  callback = function()
+    if vim.fn.argc() ~= 1 or vim.fn.isdirectory(vim.fn.argv(0)) ~= 1 then
+      return
+    end
+
+    local dir = vim.fn.fnamemodify(vim.fn.argv(0), ":p")
+    require("nvim-tree.api").tree.open({ path = dir })
+  end,
+})
